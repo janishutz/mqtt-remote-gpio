@@ -1,6 +1,10 @@
 use rppal::gpio;
 use rumqttc::Publish;
-use std::{collections::HashMap, thread, time::{Duration, SystemTime}};
+use std::{
+    collections::HashMap,
+    thread,
+    time::{Duration, SystemTime},
+};
 
 use crate::conf::{PinMode, Topic};
 
@@ -114,6 +118,7 @@ impl GPIOController {
             if topic.1.elapsed().unwrap().as_millis() > (topic.2 as u128) {
                 let name = topic.0.clone();
                 self.timeout_topics.remove(i);
+                println!("Toggled OFF pin {}", &name);
                 self.out_pins
                     .get_mut(&name)
                     .expect("Failed to retrieve pin")
@@ -140,10 +145,14 @@ impl GPIOController {
                 println!("Turned OFF pin {}", pin.id);
                 pin.gpio.set_low();
             } else if instr == "PRESS" || instr == "TOGGLE" {
+                println!("Toggled ON pin {}", pin.id);
                 pin.gpio.set_high();
                 if pin.off_timeout > 0 {
-                    self.timeout_topics
-                        .push((pin.topic.clone(), SystemTime::now(), pin.off_timeout));
+                    self.timeout_topics.push((
+                        pin.topic.clone(),
+                        SystemTime::now(),
+                        pin.off_timeout,
+                    ));
                 } else {
                     thread::sleep(Duration::from_millis(10));
                     pin.gpio.set_low();
