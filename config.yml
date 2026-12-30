@@ -10,6 +10,7 @@ topics:
   - topic: "" # The pin id is appended as /<id> to the topic.
     pin: 0
     mode: "in"
-    offTimeout: -1 # -1 disables automatic switch off of the pin
+    pull_up: false
+    off_timeout: -1 # -1 disables automatic switch off of the pin
 
 pollInterval: 100

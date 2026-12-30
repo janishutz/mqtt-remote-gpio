@@ -40,12 +40,19 @@ pub fn split_topics_and_configure_pins(topics: Vec<Topic>) -> (Vec<InputPin>, Ve
                 panic!("Pin {} used for both input and output!", topic.pin)
             }
             let pin = gpio::Gpio::new().expect("GPIO pin access failed");
+            let mut pin_in = pin
+                .get(topic.pin)
+                .expect(&format!("Unable to find GPIO pin {}", topic.pin))
+                .into_input();
+            if topic.pull_up {
+                pin_in.set_bias(gpio::Bias::PullUp);
+            } else {
+                pin_in.set_bias(gpio::Bias::PullDown);
+            }
+
             in_pins.push(InputPin {
                 topic: topic.topic,
-                gpio: pin
-                    .get(topic.pin)
-                    .expect(&format!("Unable to find GPIO pin {}", topic.pin))
-                    .into_input(),
+                gpio: pin_in,
             });
             in_used.push(topic.pin)
         } else {

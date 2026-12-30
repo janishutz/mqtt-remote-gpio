@@ -7,6 +7,7 @@ pub struct Topic {
     pub pin: u8,
     pub mode: PinMode,
     pub off_timeout: i64,
+    pub pull_up: bool,
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -81,6 +82,10 @@ pub fn load_config(path: &str) -> Result<Config, Box<dyn std::error::Error>> {
                         .as_str()
                         .expect(&format!("Invalid topic configuration found at index {}. Mode should be a string of either 'in' or 'out'", i)) == "in"
                     { PinMode::IN } else { PinMode::OUT },
+                pull_up: topic
+                        .get(&Yaml::String("off_timeout".to_string()))
+                        .expect(&format!("Invalid topic configuration found at index {}. Pull up config required", i))
+                        .as_bool().expect("Invalid")
             }
         );
     }
