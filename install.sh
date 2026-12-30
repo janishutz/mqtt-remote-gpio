@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 cargo build --release
 sudo cp ./target/release/mqtt-remote-gpio /usr/bin/mqtt-remote-gpio
