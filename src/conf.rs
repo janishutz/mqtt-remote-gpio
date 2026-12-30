@@ -84,7 +84,7 @@ pub fn load_config(path: &str) -> Result<Config, Box<dyn std::error::Error>> {
                 mode: if is_in
                     { PinMode::IN } else { PinMode::OUT },
                 pull_up: is_in && topic
-                        .get(&Yaml::String("off_timeout".to_string()))
+                        .get(&Yaml::String("pull_up".to_string()))
                         .expect(&format!("Invalid topic configuration found at index {}. Pull up config required", i))
                         .as_bool()
                         .expect(&format!("Invalid topic configuration found at index {}. Pull up config was not a boolean", i))
