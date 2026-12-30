@@ -145,7 +145,7 @@ impl GPIOController {
                 println!("Turned OFF pin {}", pin.id);
                 pin.gpio.set_low();
             } else if instr == "PRESS" || instr == "TOGGLE" {
-                println!("Toggled ON pin {}, off in {}", pin.id, pin.off_timeout);
+                println!("Toggled ON pin {}", pin.id);
                 pin.gpio.set_high();
                 if pin.off_timeout > 0 {
                     self.timeout_topics.push((
