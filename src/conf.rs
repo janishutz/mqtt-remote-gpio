@@ -57,6 +57,11 @@ pub fn load_config(path: &str) -> Result<Config, Box<dyn std::error::Error>> {
         i += 1;
         let topic = raw_topic.as_hash().expect(
             &format!("Invalid topic configuration found for topic at index {}. All topics should be objects with topic, pin and mode!", i));
+        let is_in = topic
+            .get(&Yaml::String(String::from("mode")))
+            .expect(&format!("Invalid topic configuration found at index {}. Mode is unset", i))
+            .as_str()
+            .expect(&format!("Invalid topic configuration found at index {}. Mode should be a string of either 'in' or 'out'", i)) == "in";
         topics.push(
             Topic { 
                 topic: String::from(
@@ -76,16 +81,13 @@ pub fn load_config(path: &str) -> Result<Config, Box<dyn std::error::Error>> {
                         .unwrap_or(&Yaml::Integer(-1))
                         .as_i64()
                         .expect(&format!("Invalid topic configuration found at index {}. The pin should be a 16 bit integer (0-65535)", i)),
-                mode: if topic
-                        .get(&Yaml::String(String::from("mode")))
-                        .expect(&format!("Invalid topic configuration found at index {}. Mode is unset", i))
-                        .as_str()
-                        .expect(&format!("Invalid topic configuration found at index {}. Mode should be a string of either 'in' or 'out'", i)) == "in"
+                mode: if is_in
                     { PinMode::IN } else { PinMode::OUT },
-                pull_up: topic
+                pull_up: is_in && topic
                         .get(&Yaml::String("off_timeout".to_string()))
                         .expect(&format!("Invalid topic configuration found at index {}. Pull up config required", i))
-                        .as_bool().expect("Invalid")
+                        .as_bool()
+                        .expect(&format!("Invalid topic configuration found at index {}. Pull up config was not a boolean", i))
             }
         );
     }
