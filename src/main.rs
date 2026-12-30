@@ -18,6 +18,7 @@ fn main() {
     }
 
     let config = conf::load_config(&conf_path).unwrap();
+    println!("{:#?}", config);
 
     mqtt::handler(config);
 }
