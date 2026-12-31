@@ -36,7 +36,8 @@ pub fn handler(config: Config) {
         let on: Vec<u8> = b"ON".to_vec();
         let mut last_full_update: SystemTime = SystemTime::now();
 
-        fn send_update(force: bool) {
+        fn send_update(client: &Client, pin_state: &mut Vec<u8>, force: bool) {
+            let mut i = 0;
             for topic in input_pins.iter_mut() {
                 let val = read_pin(&mut topic.gpio);
                 if force || val != pin_state[i] {
@@ -54,13 +55,12 @@ pub fn handler(config: Config) {
             }
         }
 
-        send_update(true);
+        send_update(&client, &mut pin_state, true);
 
         loop {
-            let mut i = 0;
             let need_update = last_full_update.elapsed().unwrap_or_default().as_secs()
                 > config.force_update_interval;
-            send_update(need_update);
+            send_update(&client, &mut pin_state, need_update);
             if need_update {
                 last_full_update = SystemTime::now();
             }
