@@ -1,5 +1,5 @@
 use crate::conf::Config;
-use crate::gpio_utils::{GPIOController, read_pin, split_topics_and_configure_pins};
+use crate::gpio_utils::{GPIOController, InputPin, read_pin, split_topics_and_configure_pins};
 use rumqttc::Packet::Publish;
 use rumqttc::{Client, Event, MqttOptions, QoS};
 use std::time::SystemTime;
