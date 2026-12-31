@@ -35,16 +35,12 @@ pub fn handler(config: Config) {
         let off: Vec<u8> = b"OFF".to_vec();
         let on: Vec<u8> = b"ON".to_vec();
         let mut last_full_update: SystemTime = SystemTime::now();
-        loop {
-            let mut i = 0;
+
+        fn send_update(force: bool) {
             for topic in input_pins.iter_mut() {
                 let val = read_pin(&mut topic.gpio);
-                let elapsed = last_full_update.elapsed().unwrap_or_default().as_secs();
-                if val != pin_state[i] || elapsed > config.force_update_interval {
+                if force || val != pin_state[i] {
                     pin_state[i] = val;
-                    if elapsed > config.force_update_interval {
-                        last_full_update = SystemTime::now();
-                    }
                     client
                         .publish(
                             String::from(&topic.topic),
@@ -56,6 +52,18 @@ pub fn handler(config: Config) {
                     println!("Topic {} changed state to {}", topic.topic, val);
                 }
                 i += 1;
+            }
+        }
+
+        send_update(true);
+
+        loop {
+            let mut i = 0;
+            let need_update = last_full_update.elapsed().unwrap_or_default().as_secs()
+                > config.force_update_interval;
+            send_update(need_update);
+            if need_update {
+                last_full_update = SystemTime::now();
             }
             thread::sleep(Duration::from_millis(config.poll_interval));
         }
