@@ -30,6 +30,7 @@ pub struct Config {
     pub mqtt: MqttConfig,
     pub topics: Vec<Topic>,
     pub poll_interval: u64,
+    pub force_update_interval: u64,
 }
 
 pub fn load_config(path: &str) -> Result<Config, Box<dyn std::error::Error>> {
@@ -133,5 +134,10 @@ pub fn load_config(path: &str) -> Result<Config, Box<dyn std::error::Error>> {
             .expect("Missing config for pollInterval")
             .as_i64()
             .expect("pollInterval is not an integer value") as u64,
+        force_update_interval: conf
+            .get(&Yaml::String(String::from("forceUpdateInterval")))
+            .expect("Missing config for forceUpdateInterval")
+            .as_i64()
+            .expect("forceUpdateInterval is not an integer value") as u64,
     })
 }

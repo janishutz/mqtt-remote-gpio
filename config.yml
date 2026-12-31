@@ -14,3 +14,4 @@ topics:
     off_timeout: -1 # -1 disables automatic switch off of the pin
 
 pollInterval: 100
+forceUpdateInterval: 600

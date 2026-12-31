@@ -117,6 +117,13 @@
             "maximum": 65535,
             "default": 100,
             "description": "How many miliseconds should ellapse between polls of the pin states. Updates are only sent when the state actually changes"
+        },
+        "forceUpdateInterval": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 65535,
+            "default": 600,
+            "description": "How many seconds should ellapse before the state of each pin is transmitted again"
         }
     },
     "additionalProperties": false,

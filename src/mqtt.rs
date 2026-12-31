@@ -2,6 +2,7 @@ use crate::conf::Config;
 use crate::gpio_utils::{GPIOController, read_pin, split_topics_and_configure_pins};
 use rumqttc::Packet::Publish;
 use rumqttc::{Client, Event, MqttOptions, QoS};
+use std::time::SystemTime;
 use std::{thread, time::Duration};
 
 /// MQTT connection handler
@@ -33,12 +34,17 @@ pub fn handler(config: Config) {
         let mut pin_state: Vec<u8> = vec![0; input_pins.len()];
         let off: Vec<u8> = b"OFF".to_vec();
         let on: Vec<u8> = b"ON".to_vec();
+        let mut last_full_update: SystemTime = SystemTime::now();
         loop {
             let mut i = 0;
             for topic in input_pins.iter_mut() {
                 let val = read_pin(&mut topic.gpio);
-                if val != pin_state[i] {
+                let elapsed = last_full_update.elapsed().unwrap_or_default().as_secs();
+                if val != pin_state[i] || elapsed > config.force_update_interval {
                     pin_state[i] = val;
+                    if elapsed > config.force_update_interval {
+                        last_full_update = SystemTime::now();
+                    }
                     client
                         .publish(
                             String::from(&topic.topic),
