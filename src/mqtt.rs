@@ -32,8 +32,6 @@ pub fn handler(config: Config) {
     // Spawn thread to monitor pins
     thread::spawn(move || {
         let mut pin_state: Vec<u8> = vec![0; input_pins.len()];
-        let off: Vec<u8> = b"OFF".to_vec();
-        let on: Vec<u8> = b"ON".to_vec();
         let mut last_full_update: SystemTime = SystemTime::now();
 
         fn send_update(
@@ -42,6 +40,8 @@ pub fn handler(config: Config) {
             input_pins: &mut Vec<InputPin>,
             force: bool,
         ) {
+            let off: Vec<u8> = b"OFF".to_vec();
+            let on: Vec<u8> = b"ON".to_vec();
             let mut i = 0;
             for topic in input_pins.iter_mut() {
                 let val = read_pin(&mut topic.gpio);
