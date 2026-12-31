@@ -49,7 +49,6 @@ pub fn handler(config: Config) {
                             if val == 0 { off.clone() } else { on.clone() },
                         )
                         .unwrap_or_default();
-                    println!("Topic {} changed state to {}", topic.topic, val);
                 }
                 i += 1;
             }
