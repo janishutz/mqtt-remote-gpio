@@ -5,6 +5,8 @@ use rumqttc::{Client, Event, MqttOptions, QoS};
 use std::time::SystemTime;
 use std::{thread, time::Duration};
 
+const ERROR_REPORT_TIMEOUT_SECS: u64 = 10;
+
 /// MQTT connection handler
 ///
 /// * `topics`: The MQTT topics to subscribe to
@@ -75,14 +77,29 @@ pub fn handler(config: Config) {
 
     // Main thread listens to topic updates
     let mut controller = GPIOController::new(output_pins);
+    let last_error_message = SystemTime::now();
     for (_, notification) in connection.iter().enumerate() {
         controller.iter_handler();
-        let msg = notification.unwrap();
-        if let Event::Incoming(val) = msg {
-            if let Publish(content) = val {
-                controller.handle_event(&content);
+        if notification.is_ok() {
+            let msg = notification.unwrap_or_default();
+            if let Event::Incoming(val) = msg {
+                if let Publish(content) = val {
+                    controller.handle_event(&content);
+                }
+            }
+            thread::sleep(Duration::from_millis(config.poll_interval / 2));
+        } else {
+            if last_error_message
+                .elapsed()
+                .unwrap_or(Duration::from_secs(0))
+                .as_secs()
+                > ERROR_REPORT_TIMEOUT_SECS
+            {
+                println!(
+                    "Failed to receive MQTT update: {:?}",
+                    notification.unwrap_err()
+                )
             }
         }
-        thread::sleep(Duration::from_millis(config.poll_interval / 2));
     }
 }
