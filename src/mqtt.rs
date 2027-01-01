@@ -81,7 +81,7 @@ pub fn handler(config: Config) {
     for (_, notification) in connection.iter().enumerate() {
         controller.iter_handler();
         if notification.is_ok() {
-            let msg = notification.unwrap_or_default();
+            let msg = notification.unwrap();
             if let Event::Incoming(val) = msg {
                 if let Publish(content) = val {
                     controller.handle_event(&content);
